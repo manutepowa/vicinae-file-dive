@@ -133,7 +133,7 @@ async function back() {
   await flush();
 }
 
-describe("Buscar y navegar", () => {
+describe("File Dive", () => {
   it("search → enter folder → go deeper → back twice restores filter, query and selection", async () => {
     await mount();
     expect(emptyTitle()).toBe("Escribe para buscar archivos y carpetas");

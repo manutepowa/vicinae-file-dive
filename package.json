@@ -15,8 +15,7 @@
   "commands": [
     {
       "name": "search-and-navigate",
-      "title": "Buscar y navegar",
-      "subtitle": "File Dive",
+      "title": "File Dive",
       "description": "Search files and folders, then browse folders inside Vicinae.",
       "mode": "view"
     }

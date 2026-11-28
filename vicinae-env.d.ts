@@ -12,7 +12,7 @@ type ExtensionPreferences = {
 declare type Preferences = ExtensionPreferences
 
 declare namespace Preferences {
-  /** Command: Buscar y navegar */
+  /** Command: File Dive */
 	export type SearchAndNavigate = Omit<ExtensionPreferences, never> & {
 		
 	}
@@ -23,7 +23,7 @@ declare namespace ToolPreferences {
 }
 
 declare namespace Arguments {
-  /** Command: Buscar y navegar */
+  /** Command: File Dive */
 	export type SearchAndNavigate = {
 		
 	}

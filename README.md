@@ -1,6 +1,6 @@
 # File Dive (Vicinae extension)
 
-Adds one command, **Buscar y navegar**, to [Vicinae](https://vicinae.com) 0.30.1 on Linux:
+Adds one command, **File Dive**, to [Vicinae](https://vicinae.com) 0.30.1 on Linux:
 
 1. Type a name to search files **and** folders using Vicinae's own file index.
 2. Press **Enter** on a folder: its direct children replace the results, inside Vicinae.
@@ -44,7 +44,7 @@ Uninstall: `rm -rf ~/.local/share/vicinae/extensions/file-dive`.
 
 ## Use
 
-Open Vicinae, type `Buscar y navegar` (or `File Dive`) and press **Enter**.
+Open Vicinae, type `File Dive` and press **Enter**.
 
 | Key | Where | Effect |
 | --- | --- | --- |

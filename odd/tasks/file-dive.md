@@ -1,6 +1,6 @@
 # File Dive (Vicinae 0.30.1 extension; formerly "File Navigator")
 
-Command «Buscar y navegar»: global file/folder search via Vicinae's index, then in-launcher folder navigation using the SDK navigation stack.
+Command «File Dive» (titled «Buscar y navegar» until L8): global file/folder search via Vicinae's index, then in-launcher folder navigation using the SDK navigation stack.
 
 ## Specs
 
@@ -36,3 +36,4 @@ Command «Buscar y navegar»: global file/folder search via Vicinae's index, the
 - L5 User request (Spanish), 2026-11-28: «Vale, pues esta extensión que hemos hecho para que pueda profundizar en las carpetas me gusta, pero la extensión oficial que tiene Vicinay de Search Files, Tiene preview de los archivos, las imágenes y todo. Y para mi extensión esta también quiero todo eso. Entonces, quiero que revises la oficial, la busques y lo programemos en esta.» Then: «Lo mismo puedes simplemente reutilizar funciones a través de su API.» Explorer: SDK 0.30.1 exposes no reusable native preview (FilePreview.qml is internal; Action.ToggleQuickLook is a stub; FileSearch returns only {path, category, mimeType?}; launchCommand cannot embed files/search). Reusable: List isShowingDetail + List.Item.Detail (markdown renders local images from file: URLs), Metadata.Label, getDefaultApplication. Decisions: MIME from the system shared-mime-info DB (/usr/share/mime globs2 + subclasses, same source Qt uses); load the preview only for the selected item.
 - L6 User (Spanish), 2026-11-28: «Y que como "Enter" lo que hace es navegar hacia dentro, que control+o lo que haga es abrir.»
 - L7 Evidence: 39 tests, typecheck, lint, vici build green; system MIME probe on real files (png, json, md, tsx, folder, dotfile) correct. GUI rendering of file: images and Ctrl+O binding pending manual check.
+- L8 User (Spanish), 2026-11-28: «está perfecto, pero sigo viendo "Buscar y navegar", solo quiero ver File Dive». Command title changed to «File Dive» (subtitle removed); command id unchanged.
