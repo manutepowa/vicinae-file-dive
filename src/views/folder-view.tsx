@@ -5,6 +5,7 @@ import { filterEntries, type DirResult } from "../lib/directory";
 import { displayPath } from "../lib/search";
 import type { Services } from "../services";
 import { EntryItem } from "./entry-item";
+import { openTitle, PreviewDetail, useSelectedPreview } from "./preview";
 
 export interface FolderViewProps {
   path: string;
@@ -40,6 +41,7 @@ export function FolderView({ path, services }: FolderViewProps) {
   const name = basename(path) || path;
   const reload = <Action title="Recargar" icon={Icon.ArrowClockwise} onAction={load} shortcut={{ modifiers: ["ctrl"], key: "r" }} />;
   const entries = result?.ok ? filterEntries(result.entries, filter) : [];
+  const { onSelectionChange, selectedPath, preview } = useSelectedPreview(services, entries);
 
   let empty: React.ReactNode = null;
   if (result && !result.ok) {
@@ -78,6 +80,8 @@ export function FolderView({ path, services }: FolderViewProps) {
       searchText={filter}
       onSearchTextChange={setFilter}
       isLoading={result === null}
+      isShowingDetail={entries.length > 0}
+      onSelectionChange={onSelectionChange}
     >
       {empty}
       {entries.length > 0 && (
@@ -88,6 +92,8 @@ export function FolderView({ path, services }: FolderViewProps) {
               path={entry.path}
               name={entry.name}
               isDirectory={entry.isDirectory}
+              detail={<PreviewDetail preview={entry.path === selectedPath ? preview : undefined} />}
+              openTitle={openTitle(entry.path === selectedPath ? preview : undefined)}
               onEnterFolder={() => push(<FolderView path={entry.path} services={services} />)}
               onOpenFile={() => services.openFile(entry.path)}
             />
