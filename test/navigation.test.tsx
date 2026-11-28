@@ -365,4 +365,23 @@ describe("Vista previa, Enter, Tab y Ctrl+O", () => {
     expect(actions()[0].title).toBe("Abrir");
     expect(detail().isLoading).toBe(true);
   });
+
+  it("Back after Tab keeps a nonempty folder filter, the query and the selected preview", async () => {
+    await mount();
+    await type("facturas");
+    await select(fx.facturas);
+    await dive();
+    await type("2026");
+    await select(fx.facturas2026);
+    await dive();
+    expect(topList().props.searchText).toBe("");
+    await back();
+    expect(topList().props.searchText).toBe("2026");
+    expect(items().map((item) => item.id)).toEqual([fx.facturas2026]);
+    expect(detail().labels).toMatchObject({ Nombre: "2026", Ruta: "~/Documentos/Facturas/2026" });
+    await back();
+    expect(topList().props.searchText).toBe("facturas");
+    expect(detail().labels.Ruta).toBe("~/Documentos/Facturas");
+    expect(services.openFile).not.toHaveBeenCalled();
+  });
 });
