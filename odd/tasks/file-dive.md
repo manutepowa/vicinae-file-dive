@@ -23,7 +23,7 @@ Command «Buscar y navegar»: global file/folder search via Vicinae's index, the
 - [x] T2 S4,S5,S8 directory listing/sorting/filter logic + tests — inline — commit: initial
 - [x] T3 S1,S2,S5,S6 UI views (search + folder) wired to SDK navigation — inline — commit: initial
 - [x] T4 S10 build, README, manual walkthrough — inline — commit: initial
-- [ ] T5 S11,S12 preview pane + metadata + «Abrir con <app>» + Ctrl+O, tests, README — inline — commit: pending
+- [x] T5 S11,S12 preview pane + metadata + «Abrir con <app>» + Ctrl+O, tests, README — inline — commit: 2843324
 
 ## Log
 
@@ -35,3 +35,4 @@ Command «Buscar y navegar»: global file/folder search via Vicinae's index, the
 - L6 User, 2026-11-28 (verbatim): «Pues quiero llamar a esta extensión: File dive. vicinae-file-dive para github.» «Quiero que lo renombres todo, ya, la propia carpeta de este repositorio, la extensión dentro de Vicinal y todo.» → manifest name `file-dive`, title `File Dive`, repo folder `vicinae-file-dive`, old install `file-navigator` removed.
 - L5 User request (Spanish), 2026-11-28: «Vale, pues esta extensión que hemos hecho para que pueda profundizar en las carpetas me gusta, pero la extensión oficial que tiene Vicinay de Search Files, Tiene preview de los archivos, las imágenes y todo. Y para mi extensión esta también quiero todo eso. Entonces, quiero que revises la oficial, la busques y lo programemos en esta.» Then: «Lo mismo puedes simplemente reutilizar funciones a través de su API.» Explorer: SDK 0.30.1 exposes no reusable native preview (FilePreview.qml is internal; Action.ToggleQuickLook is a stub; FileSearch returns only {path, category, mimeType?}; launchCommand cannot embed files/search). Reusable: List isShowingDetail + List.Item.Detail (markdown renders local images from file: URLs), Metadata.Label, getDefaultApplication. Decisions: MIME from the system shared-mime-info DB (/usr/share/mime globs2 + subclasses, same source Qt uses); load the preview only for the selected item.
 - L6 User (Spanish), 2026-11-28: «Y que como "Enter" lo que hace es navegar hacia dentro, que control+o lo que haga es abrir.»
+- L7 Evidence: 39 tests, typecheck, lint, vici build green; system MIME probe on real files (png, json, md, tsx, folder, dotfile) correct. GUI rendering of file: images and Ctrl+O binding pending manual check.
