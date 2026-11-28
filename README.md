@@ -14,7 +14,7 @@ thumbnails or content search (out of scope for v1).
 Requirements: Vicinae 0.30.1 running, Node.js ≥ 18 and npm.
 
 ```bash
-git clone https://github.com/<your-user>/vicinae-file-dive.git && cd vicinae-file-dive
+git clone https://github.com/manutepowa/vicinae-file-dive.git && cd vicinae-file-dive
 npm install
 npm test            # optional: unit + navigation tests
 npm run build       # = vici build
