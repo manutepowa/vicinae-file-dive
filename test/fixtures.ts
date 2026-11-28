@@ -23,7 +23,7 @@ export interface Fixture {
 }
 
 export async function createFixture(): Promise<Fixture> {
-  const root = await mkdtemp(join(tmpdir(), "file-navigator-test-"));
+  const root = await mkdtemp(join(tmpdir(), "file-dive-test-"));
   const facturas = join(root, "Documentos", "Facturas");
   const facturas2026 = join(facturas, "2026");
   const otherFacturas = join(root, "Archivo", "Facturas");

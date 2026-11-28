@@ -1,4 +1,4 @@
-# File Navigator (Vicinae extension)
+# File Dive (Vicinae extension)
 
 Adds one command, **Buscar y navegar**, to [Vicinae](https://vicinae.com) 0.30.1 on Linux:
 
@@ -14,23 +14,35 @@ thumbnails or content search (out of scope for v1).
 Requirements: Vicinae 0.30.1 running, Node.js ≥ 18 and npm.
 
 ```bash
-git clone <this repo> && cd vicinae-file-search-plus   # or use your existing checkout
+git clone https://github.com/<your-user>/vicinae-file-dive.git && cd vicinae-file-dive
 npm install
 npm test            # optional: unit + navigation tests
 npm run build       # = vici build
 ```
 
 `npm run build` type-checks, bundles and writes the extension to
-`~/.local/share/vicinae/extensions/file-navigator` (`$XDG_DATA_HOME/vicinae/extensions/…`),
-which Vicinae watches. Nothing global (config, hotkeys) is changed.
+`~/.local/share/vicinae/extensions/file-dive` (`$XDG_DATA_HOME/vicinae/extensions/…`),
+Nothing global (config, hotkeys) is changed.
+
+Vicinae scans its extensions directory when the server starts, so after the first install
+(or if a rebuild does not show up) restart it:
+
+```bash
+systemctl --user restart vicinae.service   # if Vicinae runs as a user service
+# or: vicinae server --replace
+```
+
+Check that it is loaded: `vicinae cmd ls | grep file-dive` should print
+`@local/file-dive:search-and-navigate`. You can also open it directly with
+`vicinae cmd launch @local/file-dive:search-and-navigate`.
 
 Development mode with live reload: `npm run dev` (= `vici develop`, Vicinae must be running).
 
-Uninstall: `rm -rf ~/.local/share/vicinae/extensions/file-navigator`.
+Uninstall: `rm -rf ~/.local/share/vicinae/extensions/file-dive`.
 
 ## Use
 
-Open Vicinae, type `Buscar y navegar` (or `File Navigator`) and press **Enter**.
+Open Vicinae, type `Buscar y navegar` (or `File Dive`) and press **Enter**.
 
 | Key | Where | Effect |
 | --- | --- | --- |
