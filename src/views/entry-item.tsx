@@ -10,15 +10,14 @@ export interface EntryItemProps {
   detail?: ReactNode;
   /** Title of the open action, e.g. «Abrir con Visor de imágenes». */
   openTitle?: string;
-  /** Folders only, bound to Tab: navigate into it inside Vicinae. */
+  /** Primary action for folders: navigate into it inside Vicinae. */
   onEnterFolder: () => void;
-  /** Primary action (Enter, also Ctrl+O): open with the default application (folders: the file manager). */
+  /** Opens the entry with its default application (folders: the file manager). */
   onOpenFile: () => void;
 }
 
-/** Enter (primary action) and Ctrl+O open files and folders alike; Tab enters folders. */
+/** Ctrl+O opens files and folders alike; Enter enters folders. */
 const OPEN_SHORTCUT = { modifiers: ["ctrl" as const], key: "o" as const };
-const ENTER_FOLDER_SHORTCUT = { modifiers: [], key: "tab" as const };
 
 /** One row for a file or folder. The item id is the absolute path, so it stays stable across renders. */
 export function EntryItem({
@@ -41,15 +40,8 @@ export function EntryItem({
       icon={isDirectory ? { value: Icon.Folder, tooltip: "Carpeta" } : { value: { fileIcon: path }, tooltip: "Archivo" }}
       actions={
         <ActionPanel>
+          {isDirectory && <Action title="Entrar en la carpeta" icon={Icon.ArrowRight} onAction={onEnterFolder} />}
           {openAction}
-          {isDirectory && (
-            <Action
-              title="Entrar en la carpeta"
-              icon={Icon.ArrowRight}
-              onAction={onEnterFolder}
-              shortcut={ENTER_FOLDER_SHORTCUT}
-            />
-          )}
           <Action.CopyToClipboard
             title="Copiar ruta"
             content={path}

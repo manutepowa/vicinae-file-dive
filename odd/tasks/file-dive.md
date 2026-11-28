@@ -8,15 +8,14 @@ Command «File Dive» (titled «Buscar y navegar» until L8): global file/folder
 - S2 «los hijos de la carpeta sustituyan a los resultados y sean seleccionables». Preview, opening the system file manager or recursive search are NOT equivalent.
 - S3 Global search: «busca por nombre tanto archivos como carpetas. Muestra el nombre, un icono que distinga el tipo y suficiente información de la ruta para diferenciar dos resultados con el mismo nombre. Si la consulta está vacía al iniciar, basta con una indicación breve para empezar a escribir.»
 - S4 Inside a folder: «limpia el texto visible de búsqueda y muestra inmediatamente todos sus hijos directos visibles, sin incluir nietos. Ordena primero las carpetas y después los archivos, por nombre dentro de cada grupo. Muestra la ruta actual en el título o subtítulo. Si escribo aquí, filtra solo los hijos de esa carpeta; borrar el filtro vuelve a mostrarlos todos. No conviertas el filtro en una nueva búsqueda global.»
-- S5 Enter on folder = enter inside Vicinae, primary action. Enter on file = open with default app. (Folder rule superseded by S13: Tab enters, Enter opens.)
+- S5 Enter on folder = enter inside Vicinae, primary action. Enter on file = open with default app.
 - S6 Back: «volver exactamente a la vista anterior, conservando su consulta o filtro y, si la entrada sigue existiendo, la selección». Native SDK navigation; README states the verified Linux key.
 - S7 Global search reuses Vicinae's index (CLI args passed separately, never shell-interpolated); folder listing via `fs.promises.readdir` `withFileTypes`; late search responses must not overwrite the current directory; no second indexer.
 - S8 Distinguish «carpeta vacía», «ninguna coincidencia con el filtro» and «no se pudo leer la carpeta»; errors never close the command nor block going back.
 - S9 Out of scope: rename, move, copy, delete, content search, store publishing. (Thumbnails/preview: superseded by S11.)
-- S10 Tests with temp dir: two `Facturas` folders, a `2026` subfolder, a file, an empty folder; cover entering a folder (Tab since S13) not opening externally, immediate children only, Back restoring query+selection, local filter, late search response. README with install/open/keys. Separate verified vs manual.
+- S10 Tests with temp dir: two `Facturas` folders, a `2026` subfolder, a file, an empty folder; cover Enter-on-folder not opening externally, immediate children only, Back restoring query+selection, local filter, late search response. README with install/open/keys. Separate verified vs manual.
 - S11 Preview (L5): «la extensión oficial que tiene Vicinay de Search Files, Tiene preview de los archivos, las imágenes y todo. Y para mi extensión esta también quiero todo eso.» Scope chosen by the user: «Solo la vista previa», shown «en ambas vistas» (search and inside folders). Parity with built-in Search Files v0.30.1: right pane with image preview (image/*), text preview up to 10 KiB for text MIME types on readable files ≤ 2 MiB, nothing for folders/other types, «Vista previa no disponible» for empty/oversized/unreadable text; metadata Name, Path (~-abbreviated), Type (MIME), Last modified; primary open action titled «Abrir con <app>» with the default application. Type filter and extra actions are NOT in scope.
-- S12 Ctrl+O (L6): «como "Enter" lo que hace es navegar hacia dentro, que control+o lo que haga es abrir.» Ctrl+O opens the selected entry with its default application (folders in the file manager), Enter keeps entering folders. Superseded by S13.
-- S13 Tab / Enter (L9): «Quiero que el atajo de entrar en carpeta, de profundizar dentro, sea el tabulador. Y el Enter sea solo para abrir.» Tab enters folders inside Vicinae; Enter (primary action, also Ctrl+O) opens files and folders with the default application. Replaces S5's Enter-on-folder rule.
+- S12 Ctrl+O (L6): «como "Enter" lo que hace es navegar hacia dentro, que control+o lo que haga es abrir.» Ctrl+O opens the selected entry with its default application (folders in the file manager), Enter keeps entering folders.
 
 ## Tasks
 
@@ -25,7 +24,7 @@ Command «File Dive» (titled «Buscar y navegar» until L8): global file/folder
 - [x] T3 S1,S2,S5,S6 UI views (search + folder) wired to SDK navigation — inline — commit: initial
 - [x] T4 S10 build, README, manual walkthrough — inline — commit: initial
 - [x] T5 S11,S12 preview pane + metadata + «Abrir con <app>» + Ctrl+O, tests, README — inline — commit: 2843324
-- [x] T6 S13 Tab enters folders, Enter opens, tests, README — inline — commit: 9373b69
+- [ ] ~~T6 S13 Tab enters folders~~ — reverted (L10): Vicinae 0.30.1 drops unmodified Tab before action shortcuts
 
 ## Log
 
@@ -39,4 +38,5 @@ Command «File Dive» (titled «Buscar y navegar» until L8): global file/folder
 - L6 User (Spanish), 2026-11-28: «Y que como "Enter" lo que hace es navegar hacia dentro, que control+o lo que haga es abrir.»
 - L7 Evidence: 39 tests, typecheck, lint, vici build green; system MIME probe on real files (png, json, md, tsx, folder, dotfile) correct. GUI rendering of file: images and Ctrl+O binding pending manual check.
 - L8 User (Spanish), 2026-11-28: «está perfecto, pero sigo viendo "Buscar y navegar", solo quiero ver File Dive». Command title changed to «File Dive» (subtitle removed); command id unchanged.
-- L9 User (Spanish), 2026-11-28: «Ya hemos dicho otra cosa que creo que podemos cambiar. Quiero que el atajo de entrar en carpeta, de profundizar dentro, sea el tabulador. Y el Enter sea solo para abrir.» Evidence: Vicinae v0.30.1 SearchBar.qml only accepts Tab for Ask AI at root search; elsewhere it falls through to forwardKey → action shortcuts. Action shortcut {modifiers: [], key: "tab"}.
+- L9 User (Spanish), 2026-11-28: «Ya hemos dicho otra cosa que creo que podemos cambiar. Quiero que el atajo de entrar en carpeta, de profundizar dentro, sea el tabulador. Y el Enter sea solo para abrir.» Implemented in 9373b69.
+- L10 User (Spanish), 2026-11-28: «la tecla tab no funciona. funciona con shift + enter. yo quiero TAB». Root cause: Vicinae v0.30.1 `LauncherWindow::forwardKey` (launcher-window.cpp) returns early for every unmodified key except Return, so a plain-Tab action shortcut can never fire (Shift+Enter worked only as the default secondary-action key). User decision: «pues entonces dejalo como ya estaba, enter para entrar y control+o para abrir». 9373b69/67f83fe/03f7087 reverted; S12 behavior restored.

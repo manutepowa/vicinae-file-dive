@@ -128,13 +128,6 @@ async function enter() {
   await act(async () => primary.run());
   await flush();
 }
-/** Tab = the action bound to the Tab key: enter the selected folder inside Vicinae. */
-async function dive() {
-  const action = actions().find((a) => (a.shortcut as { key?: string } | undefined)?.key === "tab");
-  expect(action, "selected item has a Tab action").toBeDefined();
-  await act(async () => action!.run());
-  await flush();
-}
 async function back() {
   await act(async () => navigation.pop());
   await flush();
@@ -153,7 +146,7 @@ describe("File Dive", () => {
     ]);
 
     await select(fx.facturas);
-    await dive();
+    await enter();
 
     expect(services.openFile).not.toHaveBeenCalled();
     expect(views()).toHaveLength(2);
@@ -167,7 +160,7 @@ describe("File Dive", () => {
     ]);
 
     await select(fx.facturas2026);
-    await dive();
+    await enter();
     expect(services.openFile).not.toHaveBeenCalled();
     expect(topList().props.navigationTitle).toBe("~/Documentos/Facturas/2026");
     expect(items().map((i) => i.title)).toEqual(["Trimestre", "enero.pdf"]);
@@ -201,7 +194,7 @@ describe("File Dive", () => {
     await mount();
     await type("facturas");
     await select(fx.facturas);
-    await dive();
+    await enter();
     const calls = services.search.mock.calls.length;
 
     await type("2026");
@@ -220,7 +213,7 @@ describe("File Dive", () => {
     await mount();
     await type("vacia");
     await select(fx.empty);
-    await dive();
+    await enter();
     expect(items()).toEqual([]);
     expect(emptyTitle()).toBe("Carpeta vacía");
     await back();
@@ -228,7 +221,7 @@ describe("File Dive", () => {
     await type("facturas");
     await fx.cleanup(); // the whole tree disappears after the search
     await select(fx.otherFacturas);
-    await dive();
+    await enter();
     expect(views()).toHaveLength(2);
     expect(emptyTitle()).toBe("No se pudo leer la carpeta");
     expect(topList().findAll((n) => n.type === ("empty" as never))[0].props.description).toContain("La carpeta ya no existe.");
@@ -256,7 +249,7 @@ describe("File Dive", () => {
     services.search.mockImplementationOnce(() => late.promise);
     await type("facturas 2");
     await select(fx.facturas);
-    await dive();
+    await enter();
     await act(async () => late.resolve([{ path: "/stale/late.txt", category: "Document" }]));
     await flush();
     expect(items().map((i) => i.title)).toEqual(["2025", "2026", "resumen.pdf"]);
@@ -266,7 +259,7 @@ describe("File Dive", () => {
   });
 });
 
-describe("Vista previa, Enter, Tab y Ctrl+O", () => {
+describe("Vista previa y Ctrl+O", () => {
   it("shows a text preview with Name, Path, Type and Last modified in the search view", async () => {
     await writeFile(join(fx.facturas, "notas.md"), "# Hola\n");
     await mount();
@@ -310,7 +303,7 @@ describe("Vista previa, Enter, Tab y Ctrl+O", () => {
     await mount();
     await type("facturas");
     await select(fx.facturas);
-    await dive();
+    await enter();
     expect(topList().props.isShowingDetail).toBe(true);
     await select(join(fx.facturas, "resumen.pdf"));
     expect(detail().labels).toMatchObject({ Nombre: "resumen.pdf", Tipo: "application/pdf" });
@@ -321,27 +314,22 @@ describe("Vista previa, Enter, Tab y Ctrl+O", () => {
     expect(topList().props.isShowingDetail).toBe(false);
     await type("vacia");
     await select(fx.empty);
-    await dive();
+    await enter();
     expect(topList().props.isShowingDetail).toBe(false);
   });
 
-  it("on a folder, Enter (and Ctrl+O) opens it with the default app and Tab enters it", async () => {
+  it("Enter enters a folder and Ctrl+O opens it with the default app", async () => {
     await mount();
     await type("facturas");
     await select(fx.facturas);
     expect(actions().map((a) => [a.title, a.shortcut])).toEqual([
+      ["Entrar en la carpeta", undefined],
       ["Abrir con Archivos", { modifiers: ["ctrl"], key: "o" }],
-      ["Entrar en la carpeta", { modifiers: [], key: "tab" }],
       ["Copiar ruta", { modifiers: ["ctrl", "shift"], key: "c" }],
     ]);
-    await enter();
+    await act(async () => actions()[1].run());
     expect(services.openFile).toHaveBeenCalledWith(fx.facturas);
     expect(views()).toHaveLength(1);
-
-    await dive();
-    expect(views()).toHaveLength(2);
-    expect(topList().props.navigationTitle).toBe("~/Documentos/Facturas");
-    expect(services.openFile).toHaveBeenCalledTimes(1);
   });
 
   it("on a file, Enter and Ctrl+O both open it, titled with the default app", async () => {
@@ -352,7 +340,6 @@ describe("Vista previa, Enter, Tab y Ctrl+O", () => {
       ["Abrir con Visor de PDF", { modifiers: ["ctrl"], key: "o" }],
       ["Copiar ruta", { modifiers: ["ctrl", "shift"], key: "c" }],
     ]);
-    expect(actions().some((a) => (a.shortcut as { key?: string } | undefined)?.key === "tab")).toBe(false);
     await enter();
     expect(services.openFile).toHaveBeenCalledWith(join(fx.facturas, "resumen.pdf"));
   });
@@ -364,24 +351,5 @@ describe("Vista previa, Enter, Tab y Ctrl+O", () => {
     await select(join(fx.facturas, "resumen.pdf"));
     expect(actions()[0].title).toBe("Abrir");
     expect(detail().isLoading).toBe(true);
-  });
-
-  it("Back after Tab keeps a nonempty folder filter, the query and the selected preview", async () => {
-    await mount();
-    await type("facturas");
-    await select(fx.facturas);
-    await dive();
-    await type("2026");
-    await select(fx.facturas2026);
-    await dive();
-    expect(topList().props.searchText).toBe("");
-    await back();
-    expect(topList().props.searchText).toBe("2026");
-    expect(items().map((item) => item.id)).toEqual([fx.facturas2026]);
-    expect(detail().labels).toMatchObject({ Nombre: "2026", Ruta: "~/Documentos/Facturas/2026" });
-    await back();
-    expect(topList().props.searchText).toBe("facturas");
-    expect(detail().labels.Ruta).toBe("~/Documentos/Facturas");
-    expect(services.openFile).not.toHaveBeenCalled();
   });
 });
