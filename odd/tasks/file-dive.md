@@ -25,7 +25,7 @@ Command «File Dive» (titled «Buscar y navegar» until L8): global file/folder
 - [x] T3 S1,S2,S5,S6 UI views (search + folder) wired to SDK navigation — inline — commit: initial
 - [x] T4 S10 build, README, manual walkthrough — inline — commit: initial
 - [x] T5 S11,S12 preview pane + metadata + «Abrir con <app>» + Ctrl+O, tests, README — inline — commit: 2843324
-- [x] T6 S13 Tab enters folders, Enter opens, tests, README — inline — commit: pending
+- [x] T6 S13 Tab enters folders, Enter opens, tests, README — inline — commit: 9373b69
 
 ## Log
 
