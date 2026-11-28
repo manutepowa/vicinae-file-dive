@@ -20,7 +20,7 @@ Command «Buscar y navegar»: global file/folder search via Vicinae's index, the
 - [x] T1 S3,S7 scaffold + search adapter + tests — inline — commit: initial
 - [x] T2 S4,S5,S8 directory listing/sorting/filter logic + tests — inline — commit: initial
 - [x] T3 S1,S2,S5,S6 UI views (search + folder) wired to SDK navigation — inline — commit: initial
-- [x] T4 S10 build, README, manual walkthrough — inline — commit: initial (live GUI walkthrough pending, manual)
+- [x] T4 S10 build, README, manual walkthrough — inline — commit: initial
 
 ## Log
 
@@ -28,3 +28,4 @@ Command «Buscar y navegar»: global file/folder search via Vicinae's index, the
 - L2 Evidence: repo empty (only `.atl/`), not a git repo. `@vicinae/api@0.30.1` exists and exposes `FileSearch.search(query,{limit})` → `{path, category, mimeType?}` backed by the same index as `vicinae fs query --json` (verified CLI JSON: `[{path, score, category:"directory"|..., mimeType?}]`). SDK `List.Props` has no `selectedItemId`.
 - L3 Explorer (Vicinae v0.30.1 source): pushed views keep parents mounted (navigation-provider.tsx); native restores parent search text and keeps selection on pop; no List selection setter; Esc pops (even with text), Backspace on empty search pops (pop_on_backspace default true), Shift+Esc to root; first action = Enter; Action.Open does not close the window; vici build writes to ~/.local/share/vicinae/extensions/<name>.
 - L4 Decisions: SDK FileSearch.search over the CLI (CLI needs >=3 chars, '-' queries parsed as flags); own filtering (filtering=false) to distinguish empty states; controlled search text + 120 ms debounce instead of `throttle`; entering a folder cancels pending searches to freeze the parent. 18 tests green (mutation check: removing the stale guard fails the late-response test). Built and installed to ~/.local/share/vicinae/extensions/file-navigator; live GUI not exercised by the agent.
+- L5 Install note: Vicinae (vicinae.service) only picked up the new extension after `systemctl --user restart vicinae.service`. User confirmed in the real Vicinae UI: the command works and Back restores the previous view (verbatim: «funciona el volver atrás»).
