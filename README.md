@@ -3,7 +3,8 @@
 Adds one command, **File Dive**, to [Vicinae](https://vicinae.com) 0.30.1 on Linux:
 
 1. Type a name to search files **and** folders using Vicinae's own file index.
-2. Press **Enter** on a folder: its direct children replace the results, inside Vicinae.
+2. Press **Tab** on a folder: its direct children replace the results, inside Vicinae. **Enter** opens
+   the selected file or folder with its default application.
 3. Keep going at any depth; press **Esc** to go back with the previous query/filter and selection intact.
 4. The right-hand pane previews the selected entry, like the built-in *Search Files*: images, the
    first 10 KiB of text files, and Name / Path / Type / Last modified for everything.
@@ -51,9 +52,8 @@ Open Vicinae, type `File Dive` and press **Enter**.
 | type | search view | Search files and folders by name (Vicinae index). |
 | type | folder view | Filter **only** this folder's children; clearing it shows them all again. |
 | ↑ / ↓ | any | Move the selection. |
-| **Enter** | folder | Enter the folder inside Vicinae (primary action). |
-| **Enter** | file | Open with the default application and close Vicinae. |
-| **Ctrl+O** | file or folder | Open with the default application (folders: the file manager) and close Vicinae. The action shows the app, e.g. *Abrir con Archivos*. |
+| **Tab** | folder | Enter the folder inside Vicinae. |
+| **Enter** / **Ctrl+O** | file or folder | Open with the default application (folders: the file manager) and close Vicinae (primary action). It shows the app, e.g. *Abrir con Archivos*. |
 | **Esc** | folder view | Back to the previous view (works even with filter text). |
 | **Backspace** | folder view, empty filter | Back as well (Vicinae default `pop_on_backspace: true`). |
 | Shift+Esc | folder view | Back to Vicinae's root. |
@@ -61,7 +61,8 @@ Open Vicinae, type `File Dive` and press **Enter**.
 | Ctrl+R | folder view | Re-read the folder from disk. |
 
 The back keys are Vicinae's native navigation stack; they were taken from the Vicinae v0.30.1
-source (`navigation-controller.cpp`, `SearchBar.qml`, `extra/config.jsonc`), not guessed. At the
+source (`navigation-controller.cpp`, `SearchBar.qml`, `extra/config.jsonc`), not guessed. Tab is free inside
+extension views (Vicinae only uses it for *Ask AI* in its root search). At the
 search view itself, Esc first clears the query and then closes Vicinae (standard launcher behaviour).
 
 Folder view states are distinct: **Carpeta vacía**, **Ninguna coincidencia con el filtro** and
@@ -97,8 +98,8 @@ Layout: `src/search-and-navigate.tsx` (command), `src/views/` (search, folder, r
 `npm test` runs Vitest against a temporary tree (two `Facturas` folders, a `2026` subfolder, a
 file, an empty folder) — never your documents. `test/navigation.test.tsx` drives the views through
 a small stand-in of the Vicinae runtime's navigation stack and checks: search → enter → deeper →
-back ×2, Enter on a folder never calls the file opener, only immediate children, local filter,
+back ×2 (entering with Tab never calls the file opener), only immediate children, local filter,
 empty/unreadable folders, late search responses, the detail pane (search and folder views, only
-the selected row loaded) and Enter vs Ctrl+O. `test/preview.test.ts` covers MIME lookup, image /
+the selected row loaded) and Enter / Ctrl+O vs Tab. `test/preview.test.ts` covers MIME lookup, image /
 text / binary / oversized / empty / unreadable / missing entries and the 10 KiB limit. `npm run typecheck` and `npm run lint`
 (manifest) are also available.
