@@ -113,6 +113,7 @@ describe("search adapter", () => {
       name: "resumen.pdf",
       parent: "/srv/x",
       isDirectory: false,
+      mimeType: "application/pdf",
     });
   });
 

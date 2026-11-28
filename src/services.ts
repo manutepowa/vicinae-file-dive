@@ -1,5 +1,6 @@
-import { closeMainWindow, FileSearch, open, showToast, Toast } from "@vicinae/api";
+import { closeMainWindow, FileSearch, getDefaultApplication, open, showToast, Toast } from "@vicinae/api";
 import { listDirectory, type DirResult } from "./lib/directory";
+import { loadPreview, type FilePreview } from "./lib/preview";
 import type { IndexedFile, SearchBackend } from "./lib/search";
 import { homedir } from "node:os";
 
@@ -10,7 +11,10 @@ import { homedir } from "node:os";
 export interface Services {
   search: SearchBackend;
   listDirectory: (path: string) => Promise<DirResult>;
+  /** Opens a file or folder with its default application (folders: the file manager). */
   openFile: (path: string) => Promise<void>;
+  /** Detail pane data for one entry; `mimeHint` comes from Vicinae's index when available. */
+  loadPreview: (path: string, mimeHint?: string) => Promise<FilePreview>;
   home: string;
   /** Debounce before querying the index while typing. */
   searchDelayMs: number;
@@ -29,16 +33,20 @@ async function openWithDefaultApp(path: string): Promise<void> {
   } catch (err) {
     await showToast({
       style: Toast.Style.Failure,
-      title: "No se pudo abrir el archivo",
+      title: "No se pudo abrir",
       message: err instanceof Error ? err.message : String(err),
     });
   }
 }
 
+const home = homedir();
+
 export const defaultServices: Services = {
   search: searchVicinaeIndex,
   listDirectory,
   openFile: openWithDefaultApp,
-  home: homedir(),
+  loadPreview: (path, mimeHint) =>
+    loadPreview(path, { home, mimeHint, appName: async (p) => (await getDefaultApplication(p)).name }),
+  home,
   searchDelayMs: 120,
 };

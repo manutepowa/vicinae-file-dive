@@ -5,6 +5,7 @@ import { SEARCH_LIMIT, toSearchHit, type SearchHit } from "../lib/search";
 import type { Services } from "../services";
 import { EntryItem } from "./entry-item";
 import { FolderView } from "./folder-view";
+import { openTitle, PreviewDetail, useSelectedPreview } from "./preview";
 
 /** Global search over Vicinae's file index (files and folders, by name). */
 export function SearchView({ services }: { services: Services }) {
@@ -15,6 +16,7 @@ export function SearchView({ services }: { services: Services }) {
   const [error, setError] = useState<string | null>(null);
   const guard = useRef(createLatestGuard()).current;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const { onSelectionChange, selectedPath, preview } = useSelectedPreview(services, hits);
 
   useEffect(
     () => () => {
@@ -84,6 +86,8 @@ export function SearchView({ services }: { services: Services }) {
       searchText={query}
       onSearchTextChange={onSearchTextChange}
       isLoading={loading}
+      isShowingDetail={hits.length > 0}
+      onSelectionChange={onSelectionChange}
     >
       {empty}
       {hits.map((hit) => (
@@ -93,6 +97,8 @@ export function SearchView({ services }: { services: Services }) {
           name={hit.name}
           subtitle={hit.parent}
           isDirectory={hit.isDirectory}
+          detail={<PreviewDetail preview={hit.path === selectedPath ? preview : undefined} />}
+          openTitle={openTitle(hit.path === selectedPath ? preview : undefined)}
           onEnterFolder={() => enterFolder(hit.path)}
           onOpenFile={() => services.openFile(hit.path)}
         />

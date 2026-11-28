@@ -5,9 +5,11 @@ Adds one command, **Buscar y navegar**, to [Vicinae](https://vicinae.com) 0.30.1
 1. Type a name to search files **and** folders using Vicinae's own file index.
 2. Press **Enter** on a folder: its direct children replace the results, inside Vicinae.
 3. Keep going at any depth; press **Esc** to go back with the previous query/filter and selection intact.
+4. The right-hand pane previews the selected entry, like the built-in *Search Files*: images, the
+   first 10 KiB of text files, and Name / Path / Type / Last modified for everything.
 
 It is a separate command; the built-in *Search Files* is left untouched. No rename/move/delete,
-thumbnails or content search (out of scope for v1).
+type filter or content search.
 
 ## Install locally
 
@@ -51,6 +53,7 @@ Open Vicinae, type `Buscar y navegar` (or `File Dive`) and press **Enter**.
 | ↑ / ↓ | any | Move the selection. |
 | **Enter** | folder | Enter the folder inside Vicinae (primary action). |
 | **Enter** | file | Open with the default application and close Vicinae. |
+| **Ctrl+O** | file or folder | Open with the default application (folders: the file manager) and close Vicinae. The action shows the app, e.g. *Abrir con Archivos*. |
 | **Esc** | folder view | Back to the previous view (works even with filter text). |
 | **Backspace** | folder view, empty filter | Back as well (Vicinae default `pop_on_backspace: true`). |
 | Shift+Esc | folder view | Back to Vicinae's root. |
@@ -74,12 +77,20 @@ command; Esc still goes back. Hidden entries (dot files) are not listed.
 - **Folder navigation** — every folder is its own `List` pushed with `useNavigation().push`. Its
   children come from `fs.promises.readdir(dir, { withFileTypes: true })`, so new or empty folders
   work even if they are not indexed. Folders first, then files, natural name order.
+- **Preview** — the SDK offers no reusable native file preview (`FilePreview` is internal to the
+  built-in command), so the pane is a `List.Item.Detail`: Markdown with a `file:` image URL or a
+  fenced block with the first 10 KiB of text, plus metadata labels. Same rules as the built-in
+  command: text only for text MIME types (or untyped files whose content is UTF-8 without NUL
+  bytes) up to 2 MiB; folders, PDFs, videos and other types show metadata only. The MIME type comes
+  from Vicinae's index when it reports one, otherwise from the system shared-mime-info database
+  (`globs2` + `subclasses`, the one Qt uses). Only the selected row is loaded; the open action's
+  title uses `getDefaultApplication()`.
 - **Back** — Vicinae keeps the parent views mounted and restores their search text and selection
   on pop. Entering a folder freezes the search view (pending searches are cancelled), so the
   results you return to are exactly the ones you left.
 
 Layout: `src/search-and-navigate.tsx` (command), `src/views/` (search, folder, row),
-`src/lib/` (directory listing, search mapping, stale-response guard), `test/`.
+`src/lib/` (directory listing, search mapping, preview, stale-response guard), `test/`.
 
 ## Tests
 
@@ -87,5 +98,7 @@ Layout: `src/search-and-navigate.tsx` (command), `src/views/` (search, folder, r
 file, an empty folder) — never your documents. `test/navigation.test.tsx` drives the views through
 a small stand-in of the Vicinae runtime's navigation stack and checks: search → enter → deeper →
 back ×2, Enter on a folder never calls the file opener, only immediate children, local filter,
-empty/unreadable folders, and late search responses. `npm run typecheck` and `npm run lint`
+empty/unreadable folders, late search responses, the detail pane (search and folder views, only
+the selected row loaded) and Enter vs Ctrl+O. `test/preview.test.ts` covers MIME lookup, image /
+text / binary / oversized / empty / unreadable / missing entries and the 10 KiB limit. `npm run typecheck` and `npm run lint`
 (manifest) are also available.

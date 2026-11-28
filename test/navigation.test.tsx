@@ -1,4 +1,4 @@
-import { readdir } from "node:fs/promises";
+import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import React from "react";
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@vicinae/api", () => import("./vicinae-mock"));
 
 import { listDirectory } from "../src/lib/directory";
+import { loadPreview, parseMimeDatabase } from "../src/lib/preview";
 import type { IndexedFile } from "../src/lib/search";
 import type { Services } from "../src/services";
 import { SearchView } from "../src/views/search-view";
@@ -34,7 +35,11 @@ function deferred<T>() {
 
 let fx: Fixture;
 let renderer: ReactTestRenderer;
-let services: Services & { openFile: ReturnType<typeof vi.fn>; search: ReturnType<typeof vi.fn> };
+let services: Services & {
+  openFile: ReturnType<typeof vi.fn>;
+  search: ReturnType<typeof vi.fn>;
+  loadPreview: ReturnType<typeof vi.fn>;
+};
 /** Selected item per view index — the native side keeps it while the view stays mounted. */
 let selected: Map<number, string>;
 
@@ -46,6 +51,14 @@ beforeEach(async () => {
     searchDelayMs: 0,
     listDirectory,
     openFile: vi.fn(async () => {}),
+    loadPreview: vi.fn((path: string, mimeHint?: string) =>
+      loadPreview(path, {
+        home: fx.root,
+        mimeHint,
+        mimeDb: parseMimeDatabase("50:application/pdf:*.pdf\n50:text/markdown:*.md", "text/markdown text/plain"),
+        appName: async (p) => (p.endsWith(".pdf") ? "Visor de PDF" : "Archivos"),
+      }),
+    ),
     search: vi.fn(async (q: string) =>
       (await walk(fx.root)).filter((f) => f.path.split("/").pop()!.toLowerCase().includes(q.toLowerCase())),
     ),
@@ -86,16 +99,33 @@ async function type(text: string) {
   await act(async () => topList().props.onSearchTextChange(text));
   await flush();
 }
-function select(id: string) {
+async function select(id: string) {
   expect(items().map((i) => i.id)).toContain(id);
   selected.set(views().length - 1, id);
+  await act(async () => topList().props.onSelectionChange?.(id));
+  await flush();
+}
+function selectedItem(): ReactTestInstance {
+  const id = selected.get(views().length - 1)!;
+  return topList().find((n) => n.type === ("item" as never) && n.props.id === id);
+}
+/** Right-hand pane of the selected item: markdown plus metadata labels. */
+function detail() {
+  const node = selectedItem().find((n) => n.type === ("detail" as never));
+  const labels = Object.fromEntries(
+    node.findAll((n) => n.type === ("label" as never)).map((l) => [l.props.title, l.props.text]),
+  );
+  return { markdown: node.props.markdown as string | undefined, isLoading: node.props.isLoading as boolean, labels };
+}
+function actions() {
+  return selectedItem()
+    .findAll((n) => n.type === ("action" as never))
+    .map((a) => ({ title: a.props.title as string, shortcut: a.props.shortcut, run: a.props.onAction as () => void }));
 }
 /** Enter = the first (primary) action of the selected item. */
 async function enter() {
-  const id = selected.get(views().length - 1)!;
-  const item = topList().find((n) => n.type === ("item" as never) && n.props.id === id);
-  const primary = item.findAll((n) => n.type === ("action" as never))[0];
-  await act(async () => primary.props.onAction());
+  const primary = actions()[0];
+  await act(async () => primary.run());
   await flush();
 }
 async function back() {
@@ -115,7 +145,7 @@ describe("Buscar y navegar", () => {
       ["Facturas", "~/Documentos", "Carpeta"],
     ]);
 
-    select(fx.facturas);
+    await select(fx.facturas);
     await enter();
 
     expect(services.openFile).not.toHaveBeenCalled();
@@ -129,7 +159,7 @@ describe("Buscar y navegar", () => {
       ["resumen.pdf", "Archivo"],
     ]);
 
-    select(fx.facturas2026);
+    await select(fx.facturas2026);
     await enter();
     expect(services.openFile).not.toHaveBeenCalled();
     expect(topList().props.navigationTitle).toBe("~/Documentos/Facturas/2026");
@@ -154,7 +184,7 @@ describe("Buscar y navegar", () => {
   it("Enter on a file opens it with the default app and does not navigate", async () => {
     await mount();
     await type("resumen");
-    select(join(fx.facturas, "resumen.pdf"));
+    await select(join(fx.facturas, "resumen.pdf"));
     await enter();
     expect(services.openFile).toHaveBeenCalledWith(join(fx.facturas, "resumen.pdf"));
     expect(views()).toHaveLength(1);
@@ -163,7 +193,7 @@ describe("Buscar y navegar", () => {
   it("filters only the current folder's children and never searches globally", async () => {
     await mount();
     await type("facturas");
-    select(fx.facturas);
+    await select(fx.facturas);
     await enter();
     const calls = services.search.mock.calls.length;
 
@@ -182,7 +212,7 @@ describe("Buscar y navegar", () => {
   it("distinguishes an empty folder from an unreadable one and keeps Back available", async () => {
     await mount();
     await type("vacia");
-    select(fx.empty);
+    await select(fx.empty);
     await enter();
     expect(items()).toEqual([]);
     expect(emptyTitle()).toBe("Carpeta vacía");
@@ -190,7 +220,7 @@ describe("Buscar y navegar", () => {
 
     await type("facturas");
     await fx.cleanup(); // the whole tree disappears after the search
-    select(fx.otherFacturas);
+    await select(fx.otherFacturas);
     await enter();
     expect(views()).toHaveLength(2);
     expect(emptyTitle()).toBe("No se pudo leer la carpeta");
@@ -218,7 +248,7 @@ describe("Buscar y navegar", () => {
     const late = deferred<IndexedFile[]>();
     services.search.mockImplementationOnce(() => late.promise);
     await type("facturas 2");
-    select(fx.facturas);
+    await select(fx.facturas);
     await enter();
     await act(async () => late.resolve([{ path: "/stale/late.txt", category: "Document" }]));
     await flush();
@@ -226,5 +256,100 @@ describe("Buscar y navegar", () => {
     await back();
     expect(items()).toEqual(current);
     expect(real).toBeTypeOf("function");
+  });
+});
+
+describe("Vista previa y Ctrl+O", () => {
+  it("shows a text preview with Name, Path, Type and Last modified in the search view", async () => {
+    await writeFile(join(fx.facturas, "notas.md"), "# Hola\n");
+    await mount();
+    await type("notas");
+    expect(topList().props.isShowingDetail).toBe(true);
+    await select(join(fx.facturas, "notas.md"));
+    const d = detail();
+    expect(d.markdown).toBe("```\n# Hola\n\n```");
+    expect(d.labels).toMatchObject({
+      Nombre: "notas.md",
+      Ruta: "~/Documentos/Facturas/notas.md",
+      Tipo: "text/markdown",
+    });
+    expect(d.labels["Última modificación"]).toMatch(/2\d{3}/);
+    expect(services.loadPreview).toHaveBeenCalledWith(join(fx.facturas, "notas.md"), undefined);
+  });
+
+  it("loads the preview only for the selected item, the first one until the user moves", async () => {
+    await mount();
+    await type("facturas");
+    expect(services.loadPreview).toHaveBeenCalledTimes(1);
+    expect(services.loadPreview).toHaveBeenCalledWith(fx.otherFacturas, undefined);
+    await select(fx.facturas);
+    expect(services.loadPreview).toHaveBeenCalledTimes(2);
+    expect(detail().labels).toMatchObject({ Nombre: "Facturas", Ruta: "~/Documentos/Facturas", Tipo: "inode/directory" });
+    expect(detail().markdown).toBeUndefined();
+  });
+
+  it("passes the MIME type from Vicinae's index to the preview", async () => {
+    services.search.mockImplementationOnce(async () => [
+      { path: join(fx.facturas, "resumen.pdf"), category: "Document", mimeType: "application/x-from-index" },
+    ]);
+    await mount();
+    await type("resumen");
+    expect(services.loadPreview).toHaveBeenCalledWith(join(fx.facturas, "resumen.pdf"), "application/x-from-index");
+    await select(join(fx.facturas, "resumen.pdf"));
+    expect(detail().labels.Tipo).toBe("application/x-from-index");
+  });
+
+  it("shows the preview inside folders too", async () => {
+    await mount();
+    await type("facturas");
+    await select(fx.facturas);
+    await enter();
+    expect(topList().props.isShowingDetail).toBe(true);
+    await select(join(fx.facturas, "resumen.pdf"));
+    expect(detail().labels).toMatchObject({ Nombre: "resumen.pdf", Tipo: "application/pdf" });
+  });
+
+  it("does not show the detail pane while a view has no items", async () => {
+    await mount();
+    expect(topList().props.isShowingDetail).toBe(false);
+    await type("vacia");
+    await select(fx.empty);
+    await enter();
+    expect(topList().props.isShowingDetail).toBe(false);
+  });
+
+  it("Enter enters a folder and Ctrl+O opens it with the default app", async () => {
+    await mount();
+    await type("facturas");
+    await select(fx.facturas);
+    expect(actions().map((a) => [a.title, a.shortcut])).toEqual([
+      ["Entrar en la carpeta", undefined],
+      ["Abrir con Archivos", { modifiers: ["ctrl"], key: "o" }],
+      ["Copiar ruta", { modifiers: ["ctrl", "shift"], key: "c" }],
+    ]);
+    await act(async () => actions()[1].run());
+    expect(services.openFile).toHaveBeenCalledWith(fx.facturas);
+    expect(views()).toHaveLength(1);
+  });
+
+  it("on a file, Enter and Ctrl+O both open it, titled with the default app", async () => {
+    await mount();
+    await type("resumen");
+    await select(join(fx.facturas, "resumen.pdf"));
+    expect(actions().map((a) => [a.title, a.shortcut])).toEqual([
+      ["Abrir con Visor de PDF", { modifiers: ["ctrl"], key: "o" }],
+      ["Copiar ruta", { modifiers: ["ctrl", "shift"], key: "c" }],
+    ]);
+    await enter();
+    expect(services.openFile).toHaveBeenCalledWith(join(fx.facturas, "resumen.pdf"));
+  });
+
+  it("keeps a generic open title while the default app is unknown", async () => {
+    services.loadPreview.mockImplementation(() => new Promise(() => {}));
+    await mount();
+    await type("resumen");
+    await select(join(fx.facturas, "resumen.pdf"));
+    expect(actions()[0].title).toBe("Abrir");
+    expect(detail().isLoading).toBe(true);
   });
 });

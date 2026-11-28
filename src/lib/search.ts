@@ -13,6 +13,8 @@ export interface SearchHit {
   /** Parent folder for display, with the home directory abbreviated as `~`. */
   parent: string;
   isDirectory: boolean;
+  /** MIME type reported by the index, if any. */
+  mimeType?: string;
 }
 
 /** Query function backed by an index; injectable so tests can simulate slow responses. */
@@ -33,5 +35,6 @@ export function toSearchHit(file: IndexedFile, home: string): SearchHit {
     name: basename(file.path) || file.path,
     parent: displayPath(dirname(file.path), home),
     isDirectory: file.category.toLowerCase() === "directory",
+    mimeType: file.mimeType,
   };
 }
