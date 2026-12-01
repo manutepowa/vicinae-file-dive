@@ -46,6 +46,9 @@ Uninstall: `rm -rf ~/.local/share/vicinae/extensions/file-dive`.
 
 Open Vicinae, type `File Dive` and press **Enter**.
 
+Drag a file or folder from either view to an app that accepts it, such as a browser upload area.
+To copy the path as text instead, press **Ctrl+Shift+C**.
+
 | Key | Where | Effect |
 | --- | --- | --- |
 | type | search view | Search files and folders by name (Vicinae index). |

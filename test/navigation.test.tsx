@@ -181,6 +181,18 @@ describe("File Dive", () => {
     expect(services.search).toHaveBeenCalledTimes(1); // Back did not re-run the search
   });
 
+  it("exposes search results and folder entries as files for dragging", async () => {
+    await mount();
+    await type("facturas");
+    await select(fx.facturas);
+    expect(selectedItem().props.dragContent).toEqual({ file: fx.facturas });
+
+    await enter();
+    const pdf = join(fx.facturas, "resumen.pdf");
+    await select(pdf);
+    expect(selectedItem().props.dragContent).toEqual({ file: pdf });
+  });
+
   it("Enter on a file opens it with the default app and does not navigate", async () => {
     await mount();
     await type("resumen");
