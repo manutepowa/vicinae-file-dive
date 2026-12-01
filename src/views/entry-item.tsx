@@ -34,6 +34,7 @@ export function EntryItem({
   return (
     <List.Item
       id={path}
+      dragContent={{ file: path }}
       title={name}
       subtitle={subtitle}
       detail={detail}
